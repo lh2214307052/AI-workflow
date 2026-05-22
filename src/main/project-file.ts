@@ -23,5 +23,22 @@ export async function openProject(): Promise<ProjectFile | null> {
   })
   if (result.canceled || result.filePaths.length === 0) return null
   const content = await readFile(result.filePaths[0], 'utf-8')
-  return JSON.parse(content) as ProjectFile
+  const parsed = JSON.parse(content)
+  if (!isProjectFile(parsed)) {
+    throw new Error('不是有效的 FlowVoice 项目文件')
+  }
+  return parsed
+}
+
+function isProjectFile(value: unknown): value is ProjectFile {
+  if (typeof value !== 'object' || value === null) return false
+  const v = value as Record<string, unknown>
+  const graph = v.graph as Record<string, unknown> | undefined
+  return (
+    typeof v.rawText === 'string' &&
+    typeof graph === 'object' &&
+    graph !== null &&
+    Array.isArray(graph.nodes) &&
+    Array.isArray(graph.edges)
+  )
 }
