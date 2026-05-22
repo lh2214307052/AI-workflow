@@ -1,12 +1,18 @@
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
+import type { FlowGraph, ProjectFile } from '@shared/types'
 
-// Custom APIs for renderer
-const api = {}
+const api = {
+  parse: (text: string): Promise<FlowGraph> => ipcRenderer.invoke('parse', text),
+  exportImage: (format: 'png' | 'svg', dataUrl: string): Promise<boolean> =>
+    ipcRenderer.invoke('export', format, dataUrl),
+  saveProject: (project: ProjectFile): Promise<boolean> =>
+    ipcRenderer.invoke('project:save', project),
+  openProject: (): Promise<ProjectFile | null> => ipcRenderer.invoke('project:open'),
+}
 
-// Use `contextBridge` APIs to expose Electron APIs to
-// renderer only if context isolation is enabled, otherwise
-// just add to the DOM global.
+export type Api = typeof api
+
 if (process.contextIsolated) {
   try {
     contextBridge.exposeInMainWorld('electron', electronAPI)
