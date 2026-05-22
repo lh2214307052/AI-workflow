@@ -4,11 +4,15 @@ import { toPng, toSvg } from 'html-to-image'
 async function exportCanvas(format: 'png' | 'svg'): Promise<void> {
   const viewport = document.querySelector<HTMLElement>('.react-flow__viewport')
   if (!viewport) return
-  const dataUrl =
-    format === 'png'
-      ? await toPng(viewport, { backgroundColor: '#0f0f14' })
-      : await toSvg(viewport)
-  await window.api.exportImage(format, dataUrl)
+  try {
+    const dataUrl =
+      format === 'png'
+        ? await toPng(viewport, { backgroundColor: '#0f0f14' })
+        : await toSvg(viewport)
+    await window.api.exportImage(format, dataUrl)
+  } catch (err) {
+    console.error('导出失败', err)
+  }
 }
 
 export function Toolbar(): React.JSX.Element {

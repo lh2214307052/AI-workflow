@@ -10,6 +10,7 @@ export async function exportImage(format: 'png' | 'svg', dataUrl: string): Promi
   if (result.canceled || !result.filePath) return false
 
   const comma = dataUrl.indexOf(',')
+  if (comma === -1) throw new Error('无效的 data URL：缺少分隔符')
   const payload = dataUrl.slice(comma + 1)
   if (format === 'png') {
     await writeFile(result.filePath, Buffer.from(payload, 'base64'))
