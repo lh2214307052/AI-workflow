@@ -24,4 +24,18 @@ describe('buildGraph', () => {
     const g = buildGraph('开始\n→ 结束\n→ 结束')
     expect(g.nodes.filter((n) => n.type === 'end')).toHaveLength(1)
   })
+
+  it('判断分支后的主干节点不会从判断节点多连边', () => {
+    const text = '开始\n→ [继续?]\n  是: A\n  否: B\n→ 结束'
+    const g = buildGraph(text)
+    const decision = g.nodes.find((n) => n.type === 'decision')!
+    const fromDecision = g.edges.filter((e) => e.source === decision.id)
+    expect(fromDecision).toHaveLength(2)
+    expect(fromDecision.every((e) => e.label === '是' || e.label === '否')).toBe(true)
+  })
+
+  it('非分支的畸形缩进行被丢弃', () => {
+    const g = buildGraph('开始\n→ [继续?]\n  普通文字没有冒号')
+    expect(g.nodes.some((n) => n.label === '普通文字没有冒号')).toBe(false)
+  })
 })

@@ -37,8 +37,13 @@ export function buildGraph(input: string): FlowGraph {
         addEdge(prev.id, node.id, i === 0 ? branch.label : undefined)
         prev = node
       })
+      // 语法不支持判断后的隐式汇合：分支处理完后清空主干指针，
+      // 后续主干节点另起一段，而非从判断节点错误地多连一条边。
+      spinePrev = null
       continue
     }
+    // 缩进行只有 是:/否: 分支一种合法形态；走到这里说明它是畸形输入，丢弃。
+    if (line.indented) continue
     const node = nodeFor(line.text)
     if (spinePrev) addEdge(spinePrev.id, node.id)
     spinePrev = node
