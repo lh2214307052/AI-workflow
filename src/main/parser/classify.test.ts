@@ -32,4 +32,8 @@ describe('parseBranch', () => {
   it('非分支行返回 null', () => {
     expect(parseBranch('验证密码')).toBeNull()
   })
+  it('链为空的退化分支返回 null', () => {
+    expect(parseBranch('是: →')).toBeNull()
+    expect(parseBranch('否:   ')).toBeNull()
+  })
 })

@@ -44,5 +44,6 @@ export function parseBranch(text: string): Branch | null {
     .split('→')
     .map((item) => item.trim())
     .filter((item) => item.length > 0)
+  if (chain.length === 0) return null
   return { label: match[1] as '是' | '否', chain }
 }
