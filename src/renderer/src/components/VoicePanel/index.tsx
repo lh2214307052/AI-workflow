@@ -11,18 +11,30 @@ export function VoicePanel(): React.JSX.Element {
   const loadProject = useAppStore((s) => s.loadProject)
 
   async function handleGenerate(): Promise<void> {
-    const result = await window.api.parse(editorText)
-    setGraph(result)
+    try {
+      const result = await window.api.parse(editorText)
+      setGraph(result)
+    } catch (err) {
+      console.error('生成流程图失败', err)
+    }
   }
 
   async function handleSave(): Promise<void> {
     if (!graph) return
-    await window.api.saveProject({ version: '1.0', rawText: editorText, graph })
+    try {
+      await window.api.saveProject({ version: '1.0', rawText: editorText, graph })
+    } catch (err) {
+      console.error('保存项目失败', err)
+    }
   }
 
   async function handleOpen(): Promise<void> {
-    const project = await window.api.openProject()
-    if (project) loadProject(project.rawText, project.graph)
+    try {
+      const project = await window.api.openProject()
+      if (project) loadProject(project.rawText, project.graph)
+    } catch (err) {
+      console.error('打开项目失败', err)
+    }
   }
 
   return (
@@ -39,7 +51,11 @@ export function VoicePanel(): React.JSX.Element {
       <RecordButton />
       <TextPreview />
       <StructuredEditor />
-      <button className="generate-button" onClick={handleGenerate}>
+      <button
+        className="generate-button"
+        onClick={handleGenerate}
+        disabled={!editorText.trim()}
+      >
         ⚡ 生成流程图
       </button>
     </div>

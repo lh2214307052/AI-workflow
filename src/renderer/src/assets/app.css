@@ -18,7 +18,8 @@ body, #root { height: 100vh; font-family: system-ui, sans-serif; }
   background: #6366f1; color: #fff; border: none;
   padding: 6px 12px; margin-left: 6px; border-radius: 6px; cursor: pointer;
 }
-.panel-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
+.panel-actions button:disabled,
+.generate-button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .record-section { text-align: center; padding: 16px; border-bottom: 1px solid #2a2a35; }
 .record-button {
