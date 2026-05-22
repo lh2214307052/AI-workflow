@@ -4,6 +4,8 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { parser } from './parser'
 import { exportImage } from './export'
+import { saveProject, openProject } from './project-file'
+import type { ProjectFile } from '@shared/types'
 
 function createWindow(): void {
   // Create the browser window.
@@ -62,6 +64,9 @@ app.whenReady().then(() => {
   ipcMain.handle('export', (_event, format: 'png' | 'svg', dataUrl: string) => {
     return exportImage(format, dataUrl)
   })
+
+  ipcMain.handle('project:save', (_event, project: ProjectFile) => saveProject(project))
+  ipcMain.handle('project:open', () => openProject())
 
   createWindow()
 
