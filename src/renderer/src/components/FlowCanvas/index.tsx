@@ -1,11 +1,13 @@
-import React, { useEffect } from 'react'
+import React, { useCallback, useEffect } from 'react'
 import ReactFlow, {
   Background,
   Controls,
+  addEdge,
   useNodesState,
   useEdgesState,
   type Node,
   type Edge,
+  type Connection,
 } from 'reactflow'
 import 'reactflow/dist/style.css'
 import type { FlowGraph } from '@shared/types'
@@ -43,17 +45,23 @@ export function FlowCanvas(): React.JSX.Element {
     setEdges(rf.edges)
   }, [graph, setNodes, setEdges])
 
+  const onConnect = useCallback(
+    (connection: Connection) => setEdges((eds) => addEdge(connection, eds)),
+    [setEdges],
+  )
+
   return (
     <div className="flow-canvas">
-      <Toolbar />
       <ReactFlow
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
+        onConnect={onConnect}
         fitView
       >
+        <Toolbar />
         <Background />
         <Controls />
       </ReactFlow>

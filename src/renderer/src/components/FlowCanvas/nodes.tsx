@@ -28,11 +28,11 @@ export function StepNode({ data }: NodeProps<NodeData>): React.JSX.Element {
 
 export function DecisionNode({ data }: NodeProps<NodeData>): React.JSX.Element {
   return (
-    <div className="fv-node fv-decision">
+    <div className="fv-decision">
       <Handle type="target" position={Position.Top} />
-      <div className="fv-diamond-inner">{data.label}</div>
+      <div className="fv-decision-shape" />
+      <span className="fv-decision-label">{data.label}</span>
       <Handle type="source" position={Position.Bottom} />
-      <Handle type="source" position={Position.Right} id="right" />
     </div>
   )
 }

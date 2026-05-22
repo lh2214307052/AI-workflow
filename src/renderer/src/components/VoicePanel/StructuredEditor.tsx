@@ -12,6 +12,7 @@ export function StructuredEditor(): React.JSX.Element {
       <CodeMirror
         value={editorText}
         height="180px"
+        theme="dark"
         onChange={setEditorText}
         basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }}
       />

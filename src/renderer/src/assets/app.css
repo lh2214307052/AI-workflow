@@ -57,17 +57,26 @@ body, #root { height: 100vh; font-family: system-ui, sans-serif; }
 .fv-start, .fv-end { border-radius: 20px; }
 .fv-start { border-color: #6ee7b7; color: #6ee7b7; background: #064e3b; }
 .fv-end { border-color: #f87171; color: #f87171; background: #450a0a; }
+/* 判断节点：外层 div 不旋转（连接桩才会停在正上/正下），
+   内层方块旋转 45° 形成菱形视觉。 */
 .fv-decision {
-  border-color: #fbbf24; color: #fde68a; background: #451a03;
-  transform: rotate(45deg); width: 80px; height: 80px;
+  position: relative;
+  width: 92px; height: 92px;
   display: flex; align-items: center; justify-content: center;
 }
-.fv-diamond-inner { transform: rotate(-45deg); font-size: 12px; }
-
-.canvas-toolbar {
-  position: absolute; z-index: 10; top: 10px; right: 10px;
-  display: flex; gap: 6px;
+.fv-decision-shape {
+  position: absolute; inset: 0; margin: auto;
+  width: 65px; height: 65px;
+  background: #451a03; border: 1.5px solid #fbbf24;
+  transform: rotate(45deg);
 }
+.fv-decision-label {
+  position: relative; z-index: 1;
+  max-width: 78px; line-height: 1.25;
+  color: #fde68a; font-size: 12px; text-align: center;
+}
+
+.canvas-toolbar { display: flex; gap: 6px; }
 .canvas-toolbar button {
   background: #2a2a35; color: #e0e0e8; border: 1px solid #3a3a45;
   padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;
