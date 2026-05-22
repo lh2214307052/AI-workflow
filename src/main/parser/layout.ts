@@ -17,12 +17,16 @@ export function layoutGraph(graph: FlowGraph): FlowGraph {
     level.set(r.id, 0)
     queue.push(r.id)
   }
+  // 层级上限：N 个节点的简单路径最多 N-1 条边，所以层级不会超过 N-1。
+  // 若节点按标签去重形成了根可达的环，该上限能终止 BFS，避免主进程死循环。
+  const maxLevel = graph.nodes.length - 1
   while (queue.length > 0) {
     const id = queue.shift()!
     const lv = level.get(id)!
     for (const next of adj.get(id) ?? []) {
-      if (lv + 1 > (level.get(next) ?? -1)) {
-        level.set(next, lv + 1)
+      const newLv = lv + 1
+      if (newLv > (level.get(next) ?? -1) && newLv <= maxLevel) {
+        level.set(next, newLv)
         queue.push(next)
       }
     }
