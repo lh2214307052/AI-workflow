@@ -63,3 +63,13 @@ body, #root { height: 100vh; font-family: system-ui, sans-serif; }
   display: flex; align-items: center; justify-content: center;
 }
 .fv-diamond-inner { transform: rotate(-45deg); font-size: 12px; }
+
+.canvas-toolbar {
+  position: absolute; z-index: 10; top: 10px; right: 10px;
+  display: flex; gap: 6px;
+}
+.canvas-toolbar button {
+  background: #2a2a35; color: #e0e0e8; border: 1px solid #3a3a45;
+  padding: 5px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;
+}
+.flow-canvas { flex: 1; position: relative; }

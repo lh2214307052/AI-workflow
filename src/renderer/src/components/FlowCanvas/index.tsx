@@ -11,6 +11,7 @@ import 'reactflow/dist/style.css'
 import type { FlowGraph } from '@shared/types'
 import { useAppStore } from '../../store'
 import { StartEndNode, StepNode, DecisionNode } from './nodes'
+import { Toolbar } from './Toolbar'
 
 const nodeTypes = { startend: StartEndNode, step: StepNode, decision: DecisionNode }
 
@@ -44,6 +45,7 @@ export function FlowCanvas(): React.JSX.Element {
 
   return (
     <div className="flow-canvas">
+      <Toolbar />
       <ReactFlow
         nodes={nodes}
         edges={edges}
