@@ -1,53 +1,38 @@
-import React, { useCallback, useEffect } from 'react'
+import React, { useCallback } from 'react'
 import ReactFlow, {
   Background,
   Controls,
   addEdge,
   useNodesState,
   useEdgesState,
-  type Node,
-  type Edge,
   type Connection,
+  type OnSelectionChangeParams,
 } from 'reactflow'
 import 'reactflow/dist/style.css'
-import type { FlowGraph } from '@shared/types'
 import { useAppStore } from '../../store'
 import { StartEndNode, StepNode, DecisionNode } from './nodes'
 import { Toolbar } from './Toolbar'
 
 const nodeTypes = { startend: StartEndNode, step: StepNode, decision: DecisionNode }
 
-function toReactFlow(graph: FlowGraph | null): { nodes: Node[]; edges: Edge[] } {
-  if (!graph) return { nodes: [], edges: [] }
-  const nodes: Node[] = graph.nodes.map((n) => ({
-    id: n.id,
-    position: n.position ?? { x: 0, y: 0 },
-    type: n.type === 'start' || n.type === 'end' ? 'startend' : n.type,
-    data: { label: n.label, variant: n.type },
-  }))
-  const edges: Edge[] = graph.edges.map((e) => ({
-    id: e.id,
-    source: e.source,
-    target: e.target,
-    label: e.label,
-  }))
-  return { nodes, edges }
-}
-
 export function FlowCanvas(): React.JSX.Element {
-  const graph = useAppStore((s) => s.graph)
-  const [nodes, setNodes, onNodesChange] = useNodesState([])
+  const [nodes, , onNodesChange] = useNodesState([])
   const [edges, setEdges, onEdgesChange] = useEdgesState([])
-
-  useEffect(() => {
-    const rf = toReactFlow(graph)
-    setNodes(rf.nodes)
-    setEdges(rf.edges)
-  }, [graph, setNodes, setEdges])
+  const setSelectedNodeId = useAppStore((s) => s.setSelectedNodeId)
+  const setSelectedEdgeId = useAppStore((s) => s.setSelectedEdgeId)
 
   const onConnect = useCallback(
     (connection: Connection) => setEdges((eds) => addEdge(connection, eds)),
     [setEdges],
+  )
+
+  // 单选语义：节点/连线各取第一个写入 store，空选清空。属性面板据此切换显示。
+  const onSelectionChange = useCallback(
+    ({ nodes: selNodes, edges: selEdges }: OnSelectionChangeParams) => {
+      setSelectedNodeId(selNodes.length > 0 ? selNodes[0].id : null)
+      setSelectedEdgeId(selEdges.length > 0 ? selEdges[0].id : null)
+    },
+    [setSelectedNodeId, setSelectedEdgeId],
   )
 
   return (
@@ -59,6 +44,7 @@ export function FlowCanvas(): React.JSX.Element {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
+        onSelectionChange={onSelectionChange}
         fitView
       >
         <Toolbar />

@@ -2,40 +2,34 @@ import { describe, it, expect } from 'vitest'
 import { buildGraph } from './build-graph'
 
 describe('buildGraph', () => {
-  it('主干顺序连边', () => {
-    const g = buildGraph('开始\n→ 登录\n→ 结束')
-    expect(g.nodes.map((n) => n.label)).toEqual(['开始', '登录', '结束'])
-    expect(g.edges).toHaveLength(2)
-    expect(g.edges[0]).toMatchObject({ source: g.nodes[0].id, target: g.nodes[1].id })
+  it('每行一个 step 节点，零条边', () => {
+    const g = buildGraph('A\nB\nC')
+    expect(g.nodes.map((n) => n.label)).toEqual(['A', 'B', 'C'])
+    expect(g.nodes.every((n) => n.type === 'step')).toBe(true)
+    expect(g.edges).toEqual([])
   })
 
-  it('判断节点的是/否分支带标签', () => {
-    const text = '开始\n→ [密码正确?]\n  是: 进入首页\n  否: 提示错误 → 结束'
-    const g = buildGraph(text)
-    const decision = g.nodes.find((n) => n.type === 'decision')!
-    const yes = g.edges.find((e) => e.label === '是')!
-    const no = g.edges.find((e) => e.label === '否')!
-    expect(yes.source).toBe(decision.id)
-    expect(no.source).toBe(decision.id)
-    expect(g.nodes.some((n) => n.label === '提示错误')).toBe(true)
+  it('节点 y 坐标按出现顺序递增', () => {
+    const g = buildGraph('A\nB\nC')
+    expect(g.nodes[0].position!.y).toBeLessThan(g.nodes[1].position!.y)
+    expect(g.nodes[1].position!.y).toBeLessThan(g.nodes[2].position!.y)
   })
 
-  it('相同标签节点去重', () => {
-    const g = buildGraph('开始\n→ 结束\n→ 结束')
-    expect(g.nodes.filter((n) => n.type === 'end')).toHaveLength(1)
+  it('同名行不去重——反复追加会生成多个同名节点', () => {
+    const g = buildGraph('检查\n检查\n检查')
+    expect(g.nodes).toHaveLength(3)
+    expect(new Set(g.nodes.map((n) => n.id)).size).toBe(3)
   })
 
-  it('判断分支后的主干节点不会从判断节点多连边', () => {
-    const text = '开始\n→ [继续?]\n  是: A\n  否: B\n→ 结束'
-    const g = buildGraph(text)
-    const decision = g.nodes.find((n) => n.type === 'decision')!
-    const fromDecision = g.edges.filter((e) => e.source === decision.id)
-    expect(fromDecision).toHaveLength(2)
-    expect(fromDecision.every((e) => e.label === '是' || e.label === '否')).toBe(true)
+  it('多次调用 id 互不冲突', () => {
+    const g1 = buildGraph('A\nB')
+    const g2 = buildGraph('A\nB')
+    const ids = [...g1.nodes, ...g2.nodes].map((n) => n.id)
+    expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('非分支的畸形缩进行被丢弃', () => {
-    const g = buildGraph('开始\n→ [继续?]\n  普通文字没有冒号')
-    expect(g.nodes.some((n) => n.label === '普通文字没有冒号')).toBe(false)
+  it('忽略空行与首尾空白', () => {
+    const g = buildGraph('  A  \n\n  B\n   ')
+    expect(g.nodes.map((n) => n.label)).toEqual(['A', 'B'])
   })
 })

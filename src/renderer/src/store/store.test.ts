@@ -7,7 +7,8 @@ describe('useAppStore', () => {
       recording: false,
       recognizedText: '',
       editorText: '',
-      graph: null,
+      selectedNodeId: null,
+      selectedEdgeId: null,
     })
   })
 
@@ -16,10 +17,17 @@ describe('useAppStore', () => {
     expect(useAppStore.getState().editorText).toBe('开始')
   })
 
-  it('loadProject 同时设置文本与图', () => {
-    const graph = { nodes: [], edges: [] }
-    useAppStore.getState().loadProject('开始\n→ 结束', graph)
-    expect(useAppStore.getState().editorText).toBe('开始\n→ 结束')
-    expect(useAppStore.getState().graph).toBe(graph)
+  it('setSelectedNodeId 更新当前选中节点', () => {
+    useAppStore.getState().setSelectedNodeId('node-123')
+    expect(useAppStore.getState().selectedNodeId).toBe('node-123')
+    useAppStore.getState().setSelectedNodeId(null)
+    expect(useAppStore.getState().selectedNodeId).toBeNull()
+  })
+
+  it('setSelectedEdgeId 更新当前选中连线', () => {
+    useAppStore.getState().setSelectedEdgeId('edge-456')
+    expect(useAppStore.getState().selectedEdgeId).toBe('edge-456')
+    useAppStore.getState().setSelectedEdgeId(null)
+    expect(useAppStore.getState().selectedEdgeId).toBeNull()
   })
 })

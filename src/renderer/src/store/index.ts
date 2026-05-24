@@ -1,27 +1,31 @@
 import { create } from 'zustand'
-import type { FlowGraph } from '@shared/types'
 
+// 设计：画布（React Flow）是节点/连线的唯一真相。store 只持有：
+// - UI 输入状态（语音、文本编辑器）
+// - 跨组件共享的选择状态（哪个节点被选中）
+// 节点的新增/连线/拖动/类型修改全部走 useReactFlow API 直接操作画布。
 interface AppState {
   recording: boolean
   recognizedText: string
   editorText: string
-  graph: FlowGraph | null
+  selectedNodeId: string | null
+  selectedEdgeId: string | null
   setRecording: (value: boolean) => void
   setRecognizedText: (text: string) => void
   setEditorText: (text: string) => void
-  setGraph: (graph: FlowGraph) => void
-  loadProject: (rawText: string, graph: FlowGraph) => void
+  setSelectedNodeId: (id: string | null) => void
+  setSelectedEdgeId: (id: string | null) => void
 }
 
 export const useAppStore = create<AppState>((set) => ({
   recording: false,
   recognizedText: '',
   editorText: '',
-  graph: null,
+  selectedNodeId: null,
+  selectedEdgeId: null,
   setRecording: (value) => set({ recording: value }),
   setRecognizedText: (text) => set({ recognizedText: text }),
   setEditorText: (text) => set({ editorText: text }),
-  setGraph: (graph) => set({ graph }),
-  loadProject: (rawText, graph) =>
-    set({ editorText: rawText, recognizedText: rawText, graph }),
+  setSelectedNodeId: (id) => set({ selectedNodeId: id }),
+  setSelectedEdgeId: (id) => set({ selectedEdgeId: id }),
 }))

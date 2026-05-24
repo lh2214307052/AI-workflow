@@ -8,7 +8,7 @@ export function StructuredEditor(): React.JSX.Element {
 
   return (
     <div className="structured-editor">
-      <div className="panel-label">结构化编辑（可手动修改）</div>
+      <div className="panel-label">节点录入（每行一个节点）</div>
       <CodeMirror
         value={editorText}
         height="180px"
@@ -17,8 +17,7 @@ export function StructuredEditor(): React.JSX.Element {
         basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }}
       />
       <div className="syntax-hint">
-        <code>→</code> 流向 · <code>[问题?]</code> 判断 · <code>是:/否:</code> 分支 ·{' '}
-        <code>开始/结束</code> 端点
+        每行 = 一个节点。点「追加节点」后默认全为方块，类型与连线在画布上手动调整。
       </div>
     </div>
   )

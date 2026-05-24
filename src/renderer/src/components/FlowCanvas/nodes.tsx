@@ -1,10 +1,6 @@
 import React from 'react'
 import { Handle, Position, type NodeProps } from 'reactflow'
-
-interface NodeData {
-  label: string
-  variant: 'start' | 'end' | 'step' | 'decision'
-}
+import type { NodeData } from '../../lib/graph-mapping'
 
 export function StartEndNode({ data }: NodeProps<NodeData>): React.JSX.Element {
   return (
